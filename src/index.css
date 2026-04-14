@@ -1,0 +1,79 @@
+@import url('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+@import "tailwindcss";
+
+:root {
+  --color-gold: #D4AF37;
+  --color-silver: #E2E2E2;
+  --color-silver-dark: #A0A0A0;
+  --color-dark-gray: #050505;
+  --color-paper: #F5F5F0;
+  --color-gold-light: #F1E5AC;
+  --font-display: "Anton", sans-serif;
+  --font-serif: "Cormorant Garamond", serif;
+}
+
+@theme {
+  --color-gold: var(--color-gold);
+  --color-silver: var(--color-silver);
+  --color-silver-dark: var(--color-silver-dark);
+  --color-dark-gray: var(--color-dark-gray);
+  --color-paper: var(--color-paper);
+  --color-gold-light: var(--color-gold-light);
+  
+  --font-display: var(--font-display);
+  --font-serif: var(--font-serif);
+  
+  --breakpoint-xs: 480px;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap');
+
+body {
+  font-family: "Inter", sans-serif;
+  background-color: var(--color-paper);
+  color: var(--color-dark-gray);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 24px;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-gold);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b8962e;
+}

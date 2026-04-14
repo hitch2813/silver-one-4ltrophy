@@ -1,0 +1,5 @@
+{
+  "name": "Silver One - 4L Trophy 2027",
+  "description": "Site officiel de l'équipage Silver One pour le 4L Trophy 2027. Suivez notre aventure solidaire à travers le désert marocain !",
+  "requestFramePermissions": ["geolocation"]
+}

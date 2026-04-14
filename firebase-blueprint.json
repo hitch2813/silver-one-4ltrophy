@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "Stage": {
+      "title": "Stage",
+      "description": "A stage or update in the rally",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Title of the update" },
+        "date": { "type": "string", "description": "Display date" },
+        "location": { "type": "string", "description": "Location name" },
+        "description": { "type": "string", "description": "Detailed description" },
+        "imageUrl": { "type": "string", "description": "URL of the photo" },
+        "timestamp": { "type": "number", "description": "Unix timestamp" },
+        "coordinates": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        }
+      },
+      "required": ["title", "timestamp", "coordinates"]
+    },
+    "User": {
+      "title": "User",
+      "description": "App user profile",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] }
+      },
+      "required": ["email", "role"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Dynamic content for the website",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "description": "Unique key for the content (e.g., hero_bg)" },
+        "value": { "type": "string", "description": "The content value (e.g., image URL)" }
+      },
+      "required": ["key", "value"]
+    },
+    "Photo": {
+      "title": "Photo",
+      "description": "A photo belonging to a specific gallery",
+      "type": "object",
+      "properties": {
+        "galleryId": { "type": "string", "description": "ID of the gallery (e.g., 'barbiades', 'espagne', 'marrakech', 'sponsors')" },
+        "url": { "type": "string", "description": "URL of the photo" },
+        "caption": { "type": "string", "description": "Optional caption for the photo" },
+        "websiteUrl": { "type": "string", "description": "Optional link for sponsors" },
+        "pack": { "type": "string", "description": "Optional sponsorship tier" },
+        "createdAt": { "type": "number", "description": "Timestamp of upload" },
+        "updatedAt": { "type": "number", "description": "Timestamp of last update" }
+      },
+      "required": ["galleryId", "url", "createdAt"]
+    },
+    "TrackingPoint": {
+      "title": "TrackingPoint",
+      "description": "A GPS tracking point for the live map",
+      "type": "object",
+      "properties": {
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "timestamp": { "type": "number" },
+        "userId": { "type": "string" },
+        "label": { "type": "string", "description": "Optional label for the point" }
+      },
+      "required": ["lat", "lng", "timestamp", "userId"]
+    }
+  },
+  "firestore": {
+    "/stages": {
+      "schema": "Stage",
+      "description": "Collection of rally updates and stages"
+    },
+    "/users": {
+      "schema": "User",
+      "description": "User profiles and roles"
+    },
+    "/siteContent": {
+      "schema": "SiteContent",
+      "description": "Dynamic site settings and assets"
+    },
+    "/photos": {
+      "schema": "Photo",
+      "description": "Collection of photos for different galleries"
+    },
+    "/tracking": {
+      "schema": "TrackingPoint",
+      "description": "Collection of GPS tracking points"
+    }
+  }
+}

@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: stages
+    // Fields:
+    //   - title: string (required)
+    //   - date: string
+    //   - location: string
+    //   - description: string
+    //   - imageUrl: string
+    //   - timestamp: number (required)
+    //   - coordinates: map (required)
+    //     - lat: number
+    //     - lng: number
+    //
+    // Collection: users
+    // Fields:
+    //   - email: string (required)
+    //   - role: string (required, 'admin' or 'user')
+    //
+    // Collection: sponsors
+    // Fields:
+    //   - name: string (required, < 100)
+    //   - logoUrl: string (required, < 1000)
+    //   - websiteUrl: string (optional, < 1000)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isValidStage(data) {
+      return data.keys().hasAll(['title', 'timestamp', 'coordinates']) &&
+             data.title is string && data.title.size() > 0 && data.title.size() < 200 &&
+             data.timestamp is number &&
+             data.coordinates is map &&
+             data.coordinates.lat is number &&
+             data.coordinates.lng is number &&
+             (!('description' in data) || (data.description is string && data.description.size() < 2000)) &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() < 1000));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['email', 'role']) &&
+             data.email is string &&
+             data.role in ['admin', 'user'];
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll(['key', 'value']) &&
+             data.key is string && data.key.size() > 0 && data.key.size() < 100 &&
+             data.value is string && data.value.size() < 5000000;
+    }
+
+    function isValidSponsor(data) {
+      return data.keys().hasAll(['name', 'logoUrl']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.logoUrl is string && data.logoUrl.size() > 0 && data.logoUrl.size() < 1000 &&
+             (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() < 1000));
+    }
+
+    function isValidPhoto(data) {
+      return data.keys().hasAll(['galleryId', 'url', 'createdAt']) &&
+             data.galleryId is string && data.galleryId in ['preparation', 'raid', 'solidarite'] &&
+             data.url is string && data.url.size() > 0 && data.url.size() < 1000 &&
+             data.createdAt is number &&
+             (!('updatedAt' in data) || (data.updatedAt is number)) &&
+             (!('caption' in data) || (data.caption is string && data.caption.size() < 500)) &&
+             (!('isUploading' in data) || (data.isUploading is bool)) &&
+             (!('fileName' in data) || (data.fileName is string && data.fileName.size() < 500)) &&
+             (!('uploadError' in data) || (data.uploadError is string || data.uploadError == null));
+    }
+
+    function isValidTrackingPoint(data) {
+      return data.keys().hasAll(['lat', 'lng', 'timestamp', 'userId']) &&
+             data.lat is number &&
+             data.lng is number &&
+             data.timestamp is number &&
+             data.userId is string && data.userId == request.auth.uid &&
+             (!('label' in data) || (data.label is string && data.label.size() < 100));
+    }
+
+    // Rules
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && (request.auth.uid == userId) && (request.resource.data.role == 'user' || isAdmin()) && isValidUser(request.resource.data);
+      allow update: if isAdmin() && isValidUser(request.resource.data);
+    }
+
+    match /stages/{stageId} {
+      allow read: if true; // Publicly readable for live tracking
+      allow create, update: if isAdmin() && isValidStage(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /siteContent/{contentId} {
+      allow read: if true; // Publicly readable for site rendering
+      allow create, update: if isAdmin() && isValidSiteContent(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /sponsors/{sponsorId} {
+      allow read: if true; // Publicly readable for site rendering
+      allow create, update: if isAdmin() && isValidSponsor(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /photos/{photoId} {
+      allow read: if true; // Publicly readable for galleries
+      allow create, update: if isAdmin() && isValidPhoto(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /tracking/{pointId} {
+      allow read: if true; // Publicly readable for live trail
+      allow create: if isAdmin() && isValidTrackingPoint(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}
